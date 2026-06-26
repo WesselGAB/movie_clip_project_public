@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Movie Genre Clip Explorer</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 32px 20px 48px;
+            background:
+                radial-gradient(circle at top left, rgba(229, 9, 20, 0.18), transparent 30%),
+                radial-gradient(circle at top right, rgba(245, 197, 24, 0.08), transparent 24%),
+                #050505;
+            color: #e5e5e5;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        .app-shell {
+            max-width: 1180px;
+            margin: 0 auto;
+        }
+
+        .app-intro {
+            display: grid;
+            grid-template-columns: minmax(0, 1.1fr) minmax(280px, 0.9fr);
+            gap: 28px;
+            align-items: end;
+            margin-bottom: 24px;
+            padding: 10px 0 24px;
+            border-bottom: 1px solid #2a2a2a;
+        }
+
+        .app-kicker {
+            display: inline-block;
+            color: #f5c518;
+            font-size: 12px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 0;
+            margin-bottom: 10px;
+        }
+
+        h1 {
+            text-align: left;
+            font-size: 42px;
+            color: #e50914;
+            letter-spacing: 0;
+            text-shadow: 0 0 10px rgba(229, 9, 20, 0.4);
+            margin: 0 0 10px;
+        }
+
+        p {
+            color: #aaa;
+            line-height: 1.5;
+        }
+
+        .intro-copy {
+            margin: 0;
+            max-width: 760px;
+            color: #d0d0d0;
+            font-size: 16px;
+        }
+
+        .guide-steps {
+            display: grid;
+            gap: 10px;
+        }
+
+        .guide-step {
+            display: grid;
+            grid-template-columns: 34px minmax(0, 1fr);
+            gap: 12px;
+            align-items: start;
+            padding: 12px;
+            border: 1px solid #303030;
+            border-left: 3px solid #e50914;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.04);
+        }
+
+        .step-number {
+            display: grid;
+            place-items: center;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: #e50914;
+            color: white;
+            font-weight: bold;
+        }
+
+        .step-title {
+            display: block;
+            color: white;
+            font-weight: bold;
+            margin-bottom: 3px;
+        }
+
+        .step-copy {
+            display: block;
+            color: #aaa;
+            font-size: 13px;
+            line-height: 1.4;
+        }
+
+        form {
+            background: rgba(20, 20, 20, 0.9);
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid #333;
+            margin-bottom: 30px;
+        }
+
+        button {
+            background: #e50914;
+            border: none;
+            padding: 12px 18px;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            color: white;
+        }
+
+        button:hover {
+            background: #b00610;
+            transform: scale(1.05);
+        }
+
+        .message,
+        .form-message,
+        .source-note {
+            background: rgba(229, 9, 20, 0.12);
+            border: 1px solid rgba(229, 9, 20, 0.65);
+            color: #f2d7d7;
+            padding: 10px;
+            border-radius: 8px;
+            text-align: left;
+        }
+
+        .message-title {
+            display: block;
+            color: white;
+            margin-bottom: 4px;
+        }
+
+        .form-message {
+            margin-top: 12px;
+        }
+
+        .form-message[hidden] {
+            display: none;
+        }
+
+        .source-note {
+            margin: 0 0 30px;
+            color: #ccc;
+            background: rgba(255, 255, 255, 0.05);
+            border-color: #333;
+        }
+
+        .stats {
+            background: #111;
+            border-left: 4px solid #e50914;
+            padding: 15px;
+            border-radius: 8px;
+        }
+
+        .timeline {
+            display: flex;
+            gap: 15px;
+            overflow-x: auto;
+            margin-bottom: 30px;
+        }
+
+        .timeline-item {
+            background: #111;
+            border: 1px solid #333;
+            border-top: 4px solid #e50914;
+            padding: 15px;
+            border-radius: 8px;
+            min-width: 150px;
+            transition: 0.3s;
+        }
+
+        .timeline-item:hover {
+            transform: translateY(-5px);
+        }
+
+        .timeline-year {
+            color: #e50914;
+            font-size: 20px;
+        }
+
+        .clip-card {
+            background: linear-gradient(145deg, #111, #1c1c1c);
+            border: 1px solid #333;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 40px;
+            box-shadow: 0 0 25px rgba(0, 0, 0, 0.7);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .clip-card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 4px;
+            width: 100%;
+            background: linear-gradient(90deg, #e50914, transparent);
+        }
+
+        h3 {
+            color: white;
+            margin-bottom: 10px;
+            padding-right: 80px;
+        }
+
+        iframe {
+            width: 100%;
+            max-width: 900px;
+            aspect-ratio: 16 / 9;
+            border-radius: 8px;
+            border: 2px solid #333;
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.8);
+            display: block;
+            margin: 20px auto;
+            transition: 0.3s;
+        }
+
+        iframe:hover {
+            transform: scale(1.01);
+            box-shadow: 0 0 40px rgba(229, 9, 20, 0.25);
+        }
+
+        .metadata {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 10px;
+            margin: 16px 0;
+            font-size: 14px;
+            color: #bbb;
+            line-height: 1.6;
+        }
+
+        .metadata-item {
+            min-height: 70px;
+            padding: 11px 12px;
+            border: 1px solid #333;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.045);
+        }
+
+        .metadata-label {
+            display: block;
+            color: #8d8d8d;
+            font-size: 11px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 0;
+        }
+
+        .metadata-value {
+            display: block;
+            color: #f1f1f1;
+            font-weight: bold;
+            margin-top: 4px;
+            overflow-wrap: anywhere;
+        }
+
+        .description {
+            background: rgba(255, 255, 255, 0.05);
+            border-left: 3px solid #e50914;
+            padding: 10px;
+        }
+
+        .metadata p,
+        .description p,
+        .clip-card > p,
+        .source-note p {
+            text-align: left;
+        }
+
+        .description-empty {
+            color: #aaa;
+            font-style: italic;
+        }
+
+        a {
+            color: #e50914;
+        }
+
+        .rating-badge {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: rgba(0, 0, 0, 0.7);
+            border: 1px solid #e50914;
+            color: #e50914;
+            font-size: 20px;
+            font-weight: bold;
+            padding: 8px 12px;
+            border-radius: 8px;
+            box-shadow: 0 0 15px rgba(229, 9, 20, 0.3);
+        }
+
+        .rating-badge::before {
+            content: "Rating ";
+            color: #f5c518;
+            font-size: 12px;
+        }
+
+        .genre-header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .genre-header p {
+            text-align: center;
+        }
+
+        .genre-header h2 {
+            color: #e50914;
+            font-size: 28px;
+            margin-bottom: 5px;
+        }
+
+        .counter {
+            color: #aaa;
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+
+        .genre-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 12px;
+            margin-top: 10px;
+        }
+
+        .genre-tile {
+            cursor: pointer;
+        }
+
+        .genre-tile input {
+            position: absolute;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .genre-box {
+            background: #111;
+            border: 1px solid #333;
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            transition: 0.2s;
+        }
+
+        .genre-box:hover {
+            transform: scale(1.05);
+            border-color: #e50914;
+            box-shadow: 0 0 15px rgba(229, 9, 20, 0.3);
+        }
+
+        .genre-tile input:focus-visible + .genre-box {
+            outline: 2px solid white;
+            outline-offset: 2px;
+        }
+
+        .genre-tile input:checked + .genre-box {
+            border-color: #e50914;
+            box-shadow: 0 0 20px rgba(229, 9, 20, 0.5);
+            background: rgba(229, 9, 20, 0.1);
+        }
+
+        .genre-name {
+            font-size: 16px;
+            color: #ddd;
+        }
+
+        .play-button {
+            margin-top: 20px;
+            width: 100%;
+            background: #e50914;
+            color: white;
+            font-size: 18px;
+            border: none;
+            padding: 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .play-button:hover {
+            background: #b00610;
+        }
+
+        .random-option {
+            margin-top: 20px;
+        }
+
+        .random-toggle {
+            display: block;
+            position: relative;
+            cursor: pointer;
+        }
+
+        .random-toggle input {
+            position: absolute;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .random-box {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 16px;
+            border: 1px solid #3a3a3a;
+            border-radius: 8px;
+            background:
+                linear-gradient(135deg, rgba(229, 9, 20, 0.12), rgba(255, 255, 255, 0.035)),
+                #111;
+            box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.03);
+            transition: 0.2s;
+        }
+
+        .random-toggle:hover .random-box {
+            border-color: rgba(229, 9, 20, 0.8);
+            box-shadow: 0 0 18px rgba(229, 9, 20, 0.2);
+        }
+
+        .random-toggle input:focus-visible + .random-box {
+            outline: 2px solid white;
+            outline-offset: 3px;
+        }
+
+        .random-toggle input:checked + .random-box {
+            border-color: #f5c518;
+            background:
+                linear-gradient(135deg, rgba(245, 197, 24, 0.18), rgba(229, 9, 20, 0.14)),
+                #111;
+            box-shadow: 0 0 24px rgba(245, 197, 24, 0.22), 0 0 18px rgba(229, 9, 20, 0.18);
+        }
+
+        .random-title {
+            display: block;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 4px;
+        }
+
+        .random-detail {
+            display: block;
+            color: #aaa;
+            font-size: 13px;
+            line-height: 1.4;
+        }
+
+        .random-switch {
+            flex: 0 0 auto;
+            width: 52px;
+            height: 28px;
+            border-radius: 999px;
+            border: 1px solid #555;
+            background: #202020;
+            position: relative;
+            transition: 0.2s;
+        }
+
+        .random-switch::after {
+            content: "";
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #bbb;
+            transition: 0.2s;
+        }
+
+        .random-toggle input:checked + .random-box .random-switch {
+            border-color: #f5c518;
+            background: rgba(245, 197, 24, 0.24);
+        }
+
+        .random-toggle input:checked + .random-box .random-switch::after {
+            left: 27px;
+            background: #f5c518;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 20px;
+            }
+
+            .app-intro {
+                grid-template-columns: 1fr;
+            }
+
+            h1 {
+                font-size: 30px;
+            }
+
+            .random-box {
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <main class="app-shell">
+    <section class="app-intro">
+        <div>
+            <span class="app-kicker">Genre-based movie clip explorer</span>
+            <h1>Movie Genre Clip Explorer</h1>
+            <p class="intro-copy">
+                Pick a small set of genres and the app builds a short timeline of matching movie clips, showing how that combination appears across different years.
+            </p>
+        </div>
+
+        <div class="guide-steps" aria-label="Brief user guide">
+            <div class="guide-step">
+                <span class="step-number">1</span>
+                <span>
+                    <span class="step-title">Choose genres</span>
+                    <span class="step-copy">Select up to three genres to keep the results focused.</span>
+                </span>
+            </div>
+
+            <div class="guide-step">
+                <span class="step-number">2</span>
+                <span>
+                    <span class="step-title">Set the mode</span>
+                    <span class="step-copy">Use the random mix when you want a less predictable set of films and clips.</span>
+                </span>
+            </div>
+
+            <div class="guide-step">
+                <span class="step-number">3</span>
+                <span>
+                    <span class="step-title">Play the selection</span>
+                    <span class="step-copy">Watch the embedded clips, compare the timeline, and open the source video when useful.</span>
+                </span>
+            </div>
+        </div>
+    </section>
+
+    <form method="POST" action="/">
+        <div class="genre-header">
+            <h2>Choose your genres</h2>
+            <p>Select up to 3 genres to start watching</p>
+
+            <div class="counter">
+                <span id="selectedCount">0</span> / 3 selected
+            </div>
+
+            <div id="genreLimitMessage" class="form-message" role="status" aria-live="polite" hidden>
+                <strong>Up to 3 genres.</strong>
+                Remove one selected genre before adding another.
+            </div>
+        </div>
+
+        <div class="genre-grid">
+            {% for genre in available_genres %}
+            <label class="genre-tile">
+                <input
+                    type="checkbox"
+                    name="genres"
+                    value="{{ genre }}"
+                    {% if genre in selected_genres %}checked{% endif %}
+                >
+
+                <div class="genre-box">
+                    <div class="genre-name">{{ genre }}</div>
+                </div>
+            </label>
+            {% endfor %}
+        </div>
+
+        <div class="random-option">
+            <label class="random-toggle">
+                <input type="checkbox" name="randomize" {% if randomize %}checked{% endif %}>
+                <span class="random-box">
+                    <span>
+                        <span class="random-title">Random mix</span>
+                        <span class="random-detail">
+                            Pick different movies within era groups and rotate through available clips when possible.
+                        </span>
+                    </span>
+                    <span class="random-switch" aria-hidden="true"></span>
+                </span>
+            </label>
+        </div>
+
+        <input type="hidden" name="submit" value="1">
+
+        <button type="submit" class="play-button">
+            Play selection
+        </button>
+    </form>
+
+    <div class="source-note">
+        Clips are embedded from YouTube and remain subject to YouTube terms and the rights of the original copyright holders.
+    </div>
+
+    <hr>
+
+    <h2>Selected clips</h2>
+
+    {% if result %}
+        {% if result.message %}
+        <div class="message {{ result.message_type | default('info') }}" role="status">
+            {% if result.message_title %}
+            <strong class="message-title">{{ result.message_title }}</strong>
+            {% endif %}
+            {{ result.message }}
+        </div>
+        {% endif %}
+
+        {% if result.matched_movie_count is defined %}
+        <div class="stats">
+            <p><strong>Selected genres:</strong> {{ result.selected_genres | join(", ") }}</p>
+            <p><strong>Matching movies:</strong> {{ result.matched_movie_count }}</p>
+            <p><strong>Matching clips:</strong> {{ result.matched_clip_count }}</p>
+        </div>
+        {% endif %}
+
+        {% if result.clips %}
+        <h2>Timeline</h2>
+
+        <div class="timeline">
+            {% for clip in result.clips %}
+            <div class="timeline-item">
+                <div class="timeline-year">{{ clip.year }}</div>
+                <div class="timeline-title">{{ clip.title }}</div>
+            </div>
+            {% endfor %}
+        </div>
+
+        {% for clip in result.clips %}
+        <div class="clip-card">
+            <div class="rating-badge">
+                {{ clip.rating }}
+            </div>
+
+            <h3>{{ clip.title }} ({{ clip.year }})</h3>
+
+            <iframe
+                src="{{ clip.youtube_embed_url }}"
+                title="{{ clip.title }} movie clip"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                allowfullscreen>
+            </iframe>
+
+            <div class="metadata">
+                <div class="metadata-item">
+                    <span class="metadata-label">Genres</span>
+                    <span class="metadata-value">{{ clip.genres }}</span>
+                </div>
+
+                <div class="metadata-item">
+                    <span class="metadata-label">Director</span>
+                    <span class="metadata-value">{{ clip.director }}</span>
+                </div>
+
+                <div class="metadata-item">
+                    <span class="metadata-label">Countries</span>
+                    <span class="metadata-value">{{ clip.countries }}</span>
+                </div>
+
+                {% if clip.actors %}
+                <div class="metadata-item">
+                    <span class="metadata-label">Actors</span>
+                    <span class="metadata-value">{{ clip.actors }}</span>
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="description">
+                <strong>Clip description:</strong>
+
+                {% if clip.audio_description %}
+                <p>{{ clip.audio_description }}</p>
+                {% else %}
+                <p class="description-empty">No useful clip description available.</p>
+                {% endif %}
+            </div>
+
+            <p>
+                <a href="{{ clip.youtube_url }}" target="_blank" rel="noopener noreferrer">
+                    Open full video on YouTube
+                </a>
+            </p>
+        </div>
+        {% endfor %}
+        {% else %}
+        <p>No clips to show.</p>
+        {% endif %}
+    {% else %}
+        <p>
+            Select genres and submit the form to see movie clips.
+        </p>
+    {% endif %}
+    </main>
+
+    <script>
+        const checkboxes = document.querySelectorAll('input[name="genres"]');
+        const selectedCount = document.getElementById("selectedCount");
+        const genreLimitMessage = document.getElementById("genreLimitMessage");
+
+        function updateSelectedCount() {
+            selectedCount.textContent =
+                document.querySelectorAll('input[name="genres"]:checked').length;
+        }
+
+        checkboxes.forEach(function (checkbox) {
+            checkbox.addEventListener("change", function () {
+                const checkedBoxes =
+                    document.querySelectorAll('input[name="genres"]:checked');
+
+                if (checkedBoxes.length > 3) {
+                    this.checked = false;
+                    genreLimitMessage.hidden = false;
+                } else {
+                    genreLimitMessage.hidden = true;
+                }
+
+                updateSelectedCount();
+            });
+        });
+
+        updateSelectedCount();
+    </script>
+</body>
+
+</html>
